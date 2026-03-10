@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>畫畫接龍</title>
+    <!-- Google Font & Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #e2eaf3;
+            padding: 28px 24px;
+            min-height: 100vh;
+        }
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        /* 頂部 */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 36px;
+        }
+        .app-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #153b60, #21517a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .global-btn {
+            background: #1c3f5e;
+            border: none;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 10px 20px -8px #0a2a44;
+            border: 1px solid #ffffff40;
+        }
+        .global-btn:hover {
+            background: #265b84;
+            transform: scale(1.02);
+        }
+        .save-indicator {
+            background: #d4e2f0;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1e3e5c;
+            box-shadow: inset 0 0 0 1px #ffffff, 0 6px 12px #b0c8dd;
+        }
+        .save-indicator i {
+            color: #2b825b;
+            margin-right: 6px;
+        }
+
+        /* 接龍卡片網格 */
+        .grid-clubs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+            gap: 28px;
+            margin-top: 10px;
+        }
+
+        /* 卡片 */
+        .club-card {
+            background: #ffffff;
+            border-radius: 40px;
+            box-shadow: 0 22px 38px -14px #24425e66;
+            overflow: hidden;
+            border: 1px solid #cddef1;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 主題圖片區 */
+        .card-img-area {
+            position: relative;
+            height: 140px;
+            background-color: #a1bbd4;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 0.2s;
+        }
+        .img-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(0deg, rgba(0,0,0,0.5) 0%, rgba(0,20,40,0.3) 70%);
+            pointer-events: none;
+        }
+        .club-title {
+            position: absolute;
+            bottom: 16px;
+            left: 20px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 4px 8px black;
+            z-index: 2;
+            max-width: 60%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .image-upload-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            z-index: 5;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            backdrop-filter: blur(4px);
+            border-radius: 40px;
+            padding: 8px 18px;
+            font-weight: 600;
+            color: #1d3f60;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: 0.1s;
+            border: 1px solid white;
+        }
+        .image-upload-btn:hover {
+            background: #ffffff;
+            color: #0b314b;
+        }
+        .file-input-hidden {
+            display: none;
+        }
+
+        /* 卡片主體 */
+        .card-body {
+            padding: 18px 18px 14px;
+            background: #f6fafe;
+        }
+
+        /* 棒次控制條 */
+        .turn-strip {
+            background: #deecf9;
+            border-radius: 50px;
+            padding: 8px 16px 8px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        .turn-label {
+            font-weight: 600;
+            color: #1c4465;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .turn-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #18456b;
+            line-height: 1;
+            margin: 0 6px;
+        }
+        .turn-arrows {
+            display: flex;
+            gap: 4px;
+        }
+        .arrow-icon {
+            background: white;
+            border: 1px solid #afc9e3;
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            color: #203f5e;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .arrow-icon:hover {
+            background: #203f5e;
+            color: white;
+            border-color: #203f5e;
+        }
+
+        /* 成員列表 */
+        .member-list {
+            background: white;
+            border-radius: 30px;
+            padding: 8px 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #d5e4f2;
+            margin-bottom: 16px;
+        }
+        .member-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 30px;
+            margin-bottom: 4px;
+            background: #f1f8ff;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .member-item.current-turn {
+            border-left: 6px solid #3b8fc2;
+            background: #e3f0fd;
+        }
+        .member-name {
+            flex: 2 1 120px;
+            font-weight: 500;
+            color: #173e5f;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .status-chip {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 30px;
+            min-width: 62px;
+            text-align: center;
+        }
+        .status-done { background: #c0e3d0; color: #0b6e3f; }      /* 已完成 */
+        .status-doing { background: #bdd9f5; color: #194a7a; }     /* 進行中 */
+        .status-delay { background: #feeac7; color: #a85d15; }     /* 延時 (無分鐘) */
+        .status-skip { background: #fddcd2; color: #b14026; }
+        .status-waiting { background: #e2eefc; color: #2b5680; }
+
+        /* 成員圖片縮圖 */
+        .member-photo-thumb {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            background: #ced9e8;
+            cursor: pointer;
+        }
+        .no-photo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #cbd6e6;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #3a618b;
+            font-size: 1rem;
+            border: 2px solid white;
+        }
+
+        .member-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-left: auto;
+        }
+        .member-action-btn {
+            background: white;
+            border: 1px solid #c0d4ea;
+            width: 38px;
+            height: 38px;
+            border-radius: 38px;
+            font-size: 0.9rem;
+            color: #2d4b6e;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .member-action-btn:hover { background: #2d4b6e; color: white; border-color: #2d4b6e; }
+        .member-action-btn.done-btn:hover { background: #0f824a; border-color: #0f824a; color: white; }
+        .member-action-btn.delay-btn:hover { background: #c9672e; border-color: #c9672e; color: white; }
+        .member-action-btn.skip-btn:hover { background: #be3e4b; border-color: #be3e4b; color: white; }
+        .member-action-btn.photo-btn { background: #e6eefc; color: #1d4b77; }
+        .member-action-btn.photo-btn:hover { background: #1d4b77; color: white; }
+
+        .upload-photo-input {
+            display: none;
+        }
+
+        /* 新增成員列 */
+        .add-member-row {
+            display: flex;
+            gap: 8px;
+            margin: 12px 0 8px;
+        }
+        .add-member-row input {
+            flex: 1;
+            background: #edf5fd;
+            border: 1px solid #b9d0e7;
+            border-radius: 50px;
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .add-member-row input:focus {
+            border-color: #2b6292;
+            box-shadow: 0 0 0 2px #9bc0e6;
+        }
+        .add-member-confirm {
+            background: #1c3f5e;
+            border: none;
+            color: white;
+            width: 46px;
+            height: 46px;
+            border-radius: 46px;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        .add-member-confirm:hover {
+            background: #306998;
+        }
+
+        /* 卡片 footer */
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px 12px;
+            background: #e6f0f9;
+            border-top: 1px solid #c9ddef;
+            border-radius: 0 0 40px 40px;
+        }
+        .mini-stats {
+            display: flex;
+            gap: 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .delete-club {
+            background: none;
+            border: 1px solid #ca9a9a;
+            color: #ac4e5a;
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .delete-club:hover {
+            background: #c0394b;
+            color: white;
+            border-color: #c0394b;
+        }
+
+        /* 空狀態 */
+        .empty-club-message {
+            grid-column: 1 / -1;
+            background: #eef5fc;
+            border-radius: 60px;
+            padding: 80px 30px;
+            text-align: center;
+            font-size: 1.3rem;
+            color: #3f6d99;
+            border: 3px dashed #b0ceec;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="app-header">
+        <h1><i class="fas fa-flask"></i> 畫畫接龍</h1>
+        <div style="display: flex; gap: 16px; align-items: center;">
+            <span class="save-indicator" id="saveIndicator"><i class="fas fa-cloud-save"></i> 已自動儲存</span>
+            <button class="global-btn" id="addClubBtn"><i class="fas fa-plus-circle"></i> 新增接龍主題</button>
+        </div>
+    </div>
+
+    <!-- 接龍卡片網格 -->
+    <div id="clubGrid" class="grid-clubs"></div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 狀態常數 (四態) ----------
+        const STATUS = {
+            DONE: 'done',       // 已完成
+            DOING: 'doing',     // 進行中 (目前棒次)
+            DELAY: 'delay',     // 延時 (無分鐘數字)
+            SKIP: 'skip',       // 跳過
+            WAITING: 'waiting'  // 等待
+        };
+
+        // ---------- 資料結構 ----------
+        let clubs = [];
+
+        // 從 localStorage 載入 (模擬雲端共用：只要儲存就所有人看到相同資料)
+        function loadFromStorage() {
+            const stored = localStorage.getItem('relay_lab_clubs_v4_public');
+            if (stored) {
+                try {
+                    clubs = JSON.parse(stored);
+                    clubs.forEach(club => {
+                        if (!club.members) club.members = [];
+                        club.members.forEach(m => {
+                            // 舊資料相容
+                            if (m.status === 'present') m.status = STATUS.DONE;
+                            else if (m.status === 'leave') m.status = STATUS.SKIP;
+                            else if (!m.status) m.status = STATUS.WAITING;
+                            
+                            // 延時分鐘欄位已移除，但若舊資料存在忽略
+                            delete m.delayMinutes; // 不再使用
+                            // 確保個人圖片欄位
+                            if (!m.photoData) m.photoData = '';
+                        });
+                        if (club.currentIndex === undefined) club.currentIndex = 0;
+                        syncDoingStatus(club);
+                    });
+                } catch (e) {
+                    clubs = [];
+                }
+            } else {
+                clubs = [];
+            }
+        }
+
+        // 同步進行中狀態: 只有 currentIndex 為 DOING，其餘非特殊狀態改為 WAITING
+        function syncDoingStatus(club) {
+            if (!club.members || club.members.length === 0) return;
+            club.members.forEach((m, idx) => {
+                if (m.status === STATUS.DOING && idx !== club.currentIndex) {
+                    m.status = STATUS.WAITING;
+                }
+            });
+            const currentMember = club.members[club.currentIndex];
+            if (currentMember && currentMember.status === STATUS.WAITING) {
+                currentMember.status = STATUS.DOING;
+            }
+        }
+
+        // ---------- 自動儲存 (全體可見) ----------
+        function saveToStorage(showToast = true) {
+            localStorage.setItem('relay_lab_clubs_v4_public', JSON.stringify(clubs));
+            if (showToast) {
+                const indicator = document.getElementById('saveIndicator');
+                if (indicator) {
+                    indicator.innerHTML = '<i class="fas fa-cloud-check"></i> 已同步 ' + new Date().toLocaleTimeString();
+                    indicator.style.background = '#c0e0d0';
+                    setTimeout(() => {
+                        if (indicator) indicator.innerHTML = '<i class="fas fa-cloud-save"></i> 已自動儲存';
+                        if (indicator) indicator.style.background = '#d4e2f0';
+                    }, 2000);
+                }
+            }
+        }
+
+        function genId() { return Date.now() + '-' + Math.random().toString(36).substr(2, 8); }
+
+        // ---------- 渲染全部 ----------
+        function renderAll() {
+            const grid = document.getElementById('clubGrid');
+            if (!grid) return;
+
+            if (!clubs.length) {
+                grid.innerHTML = `<div class="empty-club-message"><i class="fas fa-dragon"></i> 還沒有任何接龍，點擊「新增接龍主題」開始！</div>`;
+                return;
+            }
+
+            let html = '';
+            clubs.forEach((club, clubIdx) => {
+                if (!club.members.length) {
+                    club.currentIndex = -1;
+                } else {
+                    if (club.currentIndex >= club.members.length) club.currentIndex = club.members.length - 1;
+                    if (club.currentIndex < 0) club.currentIndex = 0;
+                }
+
+                syncDoingStatus(club);
+
+                const membersHtml = club.members.map((member, mIdx) => {
+                    const isCurrent = (mIdx === club.currentIndex && club.members.length > 0);
+                    let statusClass = '';
+                    let statusLabel = '';
+                    switch (member.status) {
+                        case STATUS.DONE: statusClass = 'status-done'; statusLabel = '已完成'; break;
+                        case STATUS.DOING: statusClass = 'status-doing'; statusLabel = '進行中'; break;
+                        case STATUS.DELAY: statusClass = 'status-delay'; statusLabel = '延時'; break;
+                        case STATUS.SKIP: statusClass = 'status-skip'; statusLabel = '跳過'; break;
+                        default: statusClass = 'status-waiting'; statusLabel = '等待';
+                    }
+
+                    // 個人圖片縮圖
+                    const photoHtml = member.photoData ? 
+                        `<img class="member-photo-thumb" src="${member.photoData}" alt="member photo" title="用戶照片">` : 
+                        `<span class="no-photo-icon"><i class="fas fa-user"></i></span>`;
+
+                    return `
+                        <div class="member-item ${isCurrent ? 'current-turn' : ''}">
+                            ${photoHtml}
+                            <span class="member-name" title="${member.name.replace(/"/g, '&quot;')}">${member.name}</span>
+                            <span class="status-chip ${statusClass}">${statusLabel}</span>
+                            <div class="member-actions">
+                                <!-- 上傳個人照片 (每棒用戶可上傳自己的圖片) -->
+                                <button class="member-action-btn photo-btn" data-club="${clubIdx}" data-member="${mIdx}" title="上傳個人照片"><i class="fas fa-camera-retro"></i></button>
+                                <input type="file" accept="image/*" class="upload-photo-input" data-club="${clubIdx}" data-member="${mIdx}" id="photo-upload-${clubIdx}-${mIdx}">
+
+                                <!-- 已完成 (並推進) -->
+                                <button class="member-action-btn done-btn" data-club="${clubIdx}" data-member="${mIdx}" title="設為已完成並跳到下一棒"><i class="fas fa-check-circle"></i></button>
+                                
+                                <!-- 延時 (無須填分鐘) -->
+                                <button class="member-action-btn delay-btn" data-club="${clubIdx}" data-member="${mIdx}" title="設為延時 (保留棒次)"><i class="fas fa-hourglass-half"></i></button>
+                                
+                                <!-- 跳過並推進 -->
+                                <button class="member-action-btn skip-btn" data-club="${clubIdx}" data-member="${mIdx}" title="跳過此棒並移到下一棒"><i class="fas fa-forward"></i></button>
+                            </div>
+                        </div>
+                    `;
+                }).join('') || '<div style="text-align:center; padding:16px; color:#6f8ea7;">尚無人員，請新增</div>';
+
+                // 統計 (不含分鐘)
+                const doneCount = club.members.filter(m => m.status === STATUS.DONE).length;
+                const doingCount = club.members.filter(m => m.status === STATUS.DOING).length;
+                const delayCount = club.members.filter(m => m.status === STATUS.DELAY).length;
+                const skipCount = club.members.filter(m => m.status === STATUS.SKIP).length;
+
+                const bgImageStyle = club.imageData ? `background-image: url('${club.imageData}');` : 'background-color: #7d9bb9;';
+
+                html += `
+                    <div class="club-card" data-club-index="${clubIdx}">
+                        <div class="card-img-area" style="${bgImageStyle}">
+                            <div class="img-overlay"></div>
+                            <span class="club-title">${club.name}</span>
+                            <button class="image-upload-btn" data-club="${clubIdx}"><i class="fas fa-camera"></i> 上傳主題照</button>
+                            <input type="file" accept="image/*" class="file-input-hidden" data-club-upload="${clubIdx}" id="upload-${clubIdx}">
+                        </div>
+
+                        <div class="card-body">
+                            <div class="turn-strip">
+                                <span class="turn-label"><i class="fas fa-bolt"></i> 目前棒次</span>
+                                <span class="turn-number">${club.members.length ? (club.currentIndex + 1) : '—'}</span>
+                                <div class="turn-arrows">
+                                    <button class="arrow-icon prev-turn" data-club="${clubIdx}"><i class="fas fa-chevron-left"></i></button>
+                                    <button class="arrow-icon next-turn" data-club="${clubIdx}"><i class="fas fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="member-list">${membersHtml}</div>
+
+                            <div class="add-member-row">
+                                <input type="text" placeholder="輸入姓名" class="member-input" data-club="${clubIdx}">
+                                <button class="add-member-confirm" data-club-add="${clubIdx}"><i class="fas fa-plus"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="card-footer">
+                            <div class="mini-stats">
+                                <span style="color:#0b6e3f;"><i class="fas fa-check-double"></i> ${doneCount}</span>
+                                <span style="color:#194a7a;"><i class="fas fa-sync-alt"></i> ${doingCount}</span>
+                                <span style="color:#c9672e;"><i class="fas fa-hourglass-half"></i> ${delayCount}</span>
+                                <span style="color:#be3e4b;"><i class="fas fa-forward"></i> ${skipCount}</span>
+                            </div>
+                            <button class="delete-club" data-club="${clubIdx}" title="刪除接龍"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+            bindEvents();
+        }
+
+        // ---------- 事件綁定 ----------
+        function bindEvents() {
+            // 主題圖片上傳
+            document.querySelectorAll('.image-upload-btn').forEach(btn => {
+                const clubIdx = btn.dataset.club;
+                const fileInput = document.getElementById(`upload-${clubIdx}`);
+                if (!fileInput) return;
+
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    fileInput.click();
+                });
+
+                fileInput.addEventListener('change', function(e) {
+                    if (this.files && this.files[0]) {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            const club = clubs[clubIdx];
+                            if (club) {
+                                club.imageData = ev.target.result;
+                                saveToStorage(true);
+                                renderAll();
+                            }
+                        };
+                        reader.readAsDataURL(this.files[0]);
+                    }
+                });
+            });
+
+            // 個人照片上傳 (每個成員)
+            document.querySelectorAll('.member-action-btn.photo-btn').forEach(btn => {
+                const clubIdx = btn.dataset.club;
+                const memberIdx = btn.dataset.member;
+                const fileInput = document.getElementById(`photo-upload-${clubIdx}-${memberIdx}`);
+                if (!fileInput) return;
+
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    fileInput.click();
+                });
+
+                fileInput.addEventListener('change', function(e) {
+                    if (this.files && this.files[0]) {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            const member = clubs[clubIdx]?.members[memberIdx];
+                            if (member) {
+                                member.photoData = ev.target.result;
+                                saveToStorage(true);
+                                renderAll();
+                            }
+                        };
+                        reader.readAsDataURL(this.files[0]);
+                    }
+                });
+            });
+
+            // 完成按鈕 (done) -> 狀態改為已完成，並跳到下一棒
+            document.querySelectorAll('.member-action-btn.done-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const clubIdx = btn.dataset.club;
+                    const memberIdx = btn.dataset.member;
+                    if (clubIdx === undefined || memberIdx === undefined) return;
+                    const club = clubs[clubIdx];
+                    if (!club || !club.members[memberIdx]) return;
+
+                    club.members[memberIdx].status = STATUS.DONE;
+                    
+                    if (club.members.length > 0) {
+                        club.currentIndex = (club.currentIndex + 1) % club.members.length;
+                    }
+
+                    syncDoingStatus(club);
+                    saveToStorage(true);
+                    renderAll();
+                });
+            });
+
+            // 跳過按鈕 (skip) -> 設為跳過，並跳到下一棒
+            document.querySelectorAll('.member-action-btn.skip-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const clubIdx = btn.dataset.club;
+                    const memberIdx = btn.dataset.member;
+                    if (clubIdx === undefined || memberIdx === undefined) return;
+                    const club = clubs[clubIdx];
+                    if (!club || !club.members[memberIdx]) return;
+
+                    club.members[memberIdx].status = STATUS.SKIP;
+
+                    if (club.members.length > 0) {
+                        club.currentIndex = (club.currentIndex + 1) % club.members.length;
+                    }
+
+                    syncDoingStatus(club);
+                    saveToStorage(true);
+                    renderAll();
+                });
+            });
+
+            // 延時按鈕: 設為延時 (不跳棒，無分鐘)
+            document.querySelectorAll('.member-action-btn.delay-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const clubIdx = btn.dataset.club;
+                    const memberIdx = btn.dataset.member;
+                    const club = clubs[clubIdx];
+                    if (club?.members[memberIdx]) {
+                        club.members[memberIdx].status = STATUS.DELAY;
+                        syncDoingStatus(club);
+                        saveToStorage(true);
+                        renderAll();
+                    }
+                });
+            });
+
+            // 上一棒
+            document.querySelectorAll('.prev-turn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const clubIdx = btn.dataset.club;
+                    const club = clubs[clubIdx];
+                    if (!club || !club.members.length) return;
+                    club.currentIndex = (club.currentIndex - 1 + club.members.length) % club.members.length;
+                    syncDoingStatus(club);
+                    saveToStorage(true);
+                    renderAll();
+                });
+            });
+            // 下一棒
+            document.querySelectorAll('.next-turn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const clubIdx = btn.dataset.club;
+                    const club = clubs[clubIdx];
+                    if (!club || !club.members.length) return;
+                    club.currentIndex = (club.currentIndex + 1) % club.members.length;
+                    syncDoingStatus(club);
+                    saveToStorage(true);
+                    renderAll();
+                });
+            });
+
+            // 新增成員
+            document.querySelectorAll('.add-member-confirm').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const clubIdx = btn.dataset.clubAdd;
+                    const input = document.querySelector(`.member-input[data-club="${clubIdx}"]`);
+                    if (!input) return;
+                    const name = input.value.trim();
+                    if (!name) { alert('請輸入姓名'); return; }
+                    const club = clubs[clubIdx];
+                    if (club) {
+                        club.members.push({ name: name, status: STATUS.WAITING, photoData: '' });
+                        input.value = '';
+                        if (club.members.length === 1 && club.currentIndex === -1) {
+                            club.currentIndex = 0;
+                        }
+                        syncDoingStatus(club);
+                        saveToStorage(true);
+                        renderAll();
+                    }
+                });
+            });
+
+            // 刪除接龍
+            document.querySelectorAll('.delete-club').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const clubIdx = btn.dataset.club;
+                    if (clubIdx !== undefined && confirm('確定刪除整個接龍？')) {
+                        clubs.splice(clubIdx, 1);
+                        saveToStorage(true);
+                        renderAll();
+                    }
+                });
+            });
+
+            // Enter 新增
+            document.querySelectorAll('.member-input').forEach(input => {
+                input.removeEventListener('keypress', enterHandler);
+                input.addEventListener('keypress', enterHandler);
+            });
+        }
+
+        function enterHandler(e) {
+            if (e.key === 'Enter') {
+                const input = e.currentTarget;
+                const clubIdx = input.dataset.club;
+                const addBtn = document.querySelector(`.add-member-confirm[data-club-add="${clubIdx}"]`);
+                if (addBtn) addBtn.click();
+            }
+        }
+
+        // 新增接龍
+        document.getElementById('addClubBtn').addEventListener('click', () => {
+            let topic = prompt('請輸入新接龍主題名稱', `主題 ${clubs.length + 1}`);
+            if (topic === null) return;
+            if (topic.trim() === '') topic = `主題 ${clubs.length + 1}`;
+            
+            const newClub = {
+                id: genId(),
+                name: topic.trim(),
+                imageData: '',
+                members: [],
+                currentIndex: -1,
+            };
+            clubs.push(newClub);
+            saveToStorage(true);
+            renderAll();
+        });
+
+        // 初次載入
+        loadFromStorage();
+        renderAll();
+
+        // 每5秒自動靜默儲存 (但主要操作已經儲存，這裡做備援)
+        setInterval(() => saveToStorage(false), 5000);
+    })();
+</script>
+</body>
+</html>
